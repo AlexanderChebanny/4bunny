@@ -1,0 +1,335 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<!-- Бета для сравнения на телефоне: «Страны» поверх текущего сайта. Удалить папку beta/ после решения -->
+<meta name="robots" content="noindex">
+<!-- CSP: скрипты, шрифты и картинки — только с этого же сайта, запросов наружу нет совсем.
+     'unsafe-inline' для стилей — из-за блока <style> ниже; data: — для шума фона в CSS -->
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Саша Чебанный</title>
+<link rel="preload" href="../assets/fonts/onest-cyrillic.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="preload" href="../assets/fonts/onest-latin.woff2" as="font" type="font/woff2" crossorigin>
+<!-- Кролик на вкладке: SVG для Chrome и Firefox, PNG для Safari, отдельная — для экрана «Домой» на iPhone -->
+<link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../assets/favicon-32.png" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+<style>
+  /* Onest (OFL) лежит в репозитории: без запроса к Google Fonts, который блокировал скрипты.
+     Шрифт вариативный — один файл на все начертания 300–800 */
+  @font-face {
+    font-family: "Onest"; font-style: normal; font-weight: 300 800; font-display: swap;
+    src: url(../assets/fonts/onest-cyrillic.woff2) format("woff2");
+    unicode-range: U+0301, U+0400-045F, U+0490-0491, U+04B0-04B1, U+2116;
+  }
+  @font-face {
+    font-family: "Onest"; font-style: normal; font-weight: 300 800; font-display: swap;
+    src: url(../assets/fonts/onest-latin.woff2) format("woff2");
+    unicode-range: U+0000-00FF, U+0131, U+0152-0153, U+02BB-02BC, U+02C6, U+02DA, U+02DC, U+0304, U+0308, U+0329, U+2000-206F, U+20AC, U+2122, U+2191, U+2193, U+2212, U+2215, U+FEFF, U+FFFD;
+  }
+
+  /* «Ночь»: тёмный фон, светящиеся пятна, редакционная типографика */
+  :root {
+    --bg: #07070b;
+    --ink: #f4f3f7;
+    --muted: #9b9aa8;
+    --line: rgba(255, 255, 255, .12);
+    --blue: #2f5bff;
+    --cyan: #18d4ff;
+    --magenta: #ff2fb9;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  /* Цвет страницы виден только в полосе под часами и батареей: Safari 26 заливает её им,
+     а цветные пятна туда не дорисовывает. Поэтому он синий, как верхний край градиента,
+     а тёмная подложка — у самого фона .bg */
+  html { -webkit-text-size-adjust: 100%; background: #1f2f6e; }
+  body {
+    color: var(--ink);
+    font-family: "Onest", system-ui, sans-serif;
+    font-size: 16px;
+    line-height: 1.4;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+  a { color: inherit; text-decoration: none; }
+
+  /* ---------- фон ---------- */
+  /* Safari на iOS 26 обрезает закреплённый фон над нижней панелью с адресом, а под ней
+     рисует просто тёмный цвет страницы — получается полоса. Поэтому фон выпущен за края
+     экрана на --bleed сверху и снизу, а пятна сдвинуты обратно на ту же величину */
+  .bg { --bleed: 160px; position: fixed; inset: calc(-1 * var(--bleed)) 0; z-index: -1; overflow: hidden; background: var(--bg); }
+  .bg i { position: absolute; display: block; border-radius: 50%; filter: blur(80px); mix-blend-mode: screen; }
+  .bg .c1 {
+    width: 80vmax; height: 80vmax; left: -30vmax; top: calc(-30vmax + var(--bleed));
+    background: radial-gradient(closest-side, var(--blue), transparent);
+    animation: a1 20s ease-in-out infinite alternate;
+  }
+  .bg .c2 {
+    width: 50vmax; height: 50vmax; right: -18vmax; top: calc(22vh + var(--bleed));
+    background: radial-gradient(closest-side, var(--cyan), transparent);
+    opacity: .75;
+    animation: a2 24s ease-in-out infinite alternate;
+  }
+  .bg .c3 {
+    width: 45vmax; height: 45vmax; left: -10vmax; bottom: calc(-20vmax + var(--bleed));
+    background: radial-gradient(closest-side, var(--magenta), transparent);
+    opacity: .7;
+    animation: a1 28s ease-in-out infinite alternate-reverse;
+  }
+  .bg::after {
+    content: ""; position: absolute; inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.95' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    opacity: .16; mix-blend-mode: overlay;
+  }
+  @keyframes a1 { to { transform: translate(12vw, 10vh) scale(1.15); } }
+  @keyframes a2 { to { transform: translate(-14vw, 12vh) scale(.9); } }
+
+  /* ---------- раскладка ---------- */
+  .page {
+    max-width: 620px; margin: 0 auto; padding: 24px 20px 40px;
+  }
+
+  .top { display: flex; justify-content: flex-end; }
+  .lang {
+    font: 500 14px "Onest", sans-serif; color: var(--ink); cursor: pointer;
+    background: rgba(255, 255, 255, .08); border: 1px solid var(--line);
+    border-radius: 999px; padding: 7px 14px;
+    transition: background .2s;
+  }
+  .lang:hover { background: rgba(255, 255, 255, .18); }
+
+  .hero { padding: 14vh 0 4vh; }
+  .hero-row { display: flex; align-items: center; gap: 14px; margin-bottom: 26px; }
+  .avatar { width: 58px; height: 58px; border-radius: 50%; object-fit: cover; transform: scale(1.03); }
+  .where { font-size: 14px; color: var(--muted); line-height: 1.3; }
+  .where b { color: var(--ink); font-weight: 500; }
+  .where [data-tz] { font-variant-numeric: tabular-nums; } /* цифры одной ширины — строка не дёргается при смене минут */
+  .where .tz {
+    font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer;
+    border-bottom: 1px dotted rgba(155,154,168,.5); /* намёк, что на время можно нажать */
+  }
+  .where .tz:hover, .where .tz.is-yours { color: var(--ink); }
+  h1 {
+    font-weight: 800; font-size: clamp(48px, 15vw, 96px);
+    line-height: .9; letter-spacing: -.05em;
+  }
+  h1 span { display: block; }
+  h1 span:last-child {
+    background: linear-gradient(90deg, var(--cyan), #a99bff 50%, var(--magenta));
+    -webkit-background-clip: text; background-clip: text; color: transparent;
+    /* Градиент рисуется только внутри блока строки, а при line-height .9 хвосты «y» и «й»
+       и последняя буква (из-за отрицательного letter-spacing) вылезают за него — расширяем
+       блок вниз и вправо, а отступами возвращаем раскладку как была */
+    width: fit-content; padding: 0 .08em .14em 0; margin-bottom: -.14em;
+  }
+  .role { margin-top: 24px; font-size: 20px; font-weight: 500; max-width: 24ch; }
+  .bio { margin-top: 6px; font-size: 18px; font-weight: 300; color: var(--muted); max-width: 30ch; }
+
+  /* Иконки делят ширину колонки поровну, поэтому ряд ровно от края до края */
+  .socials { display: grid; grid-template-columns: repeat(5, 1fr); gap: 8px; margin-top: 30px; max-width: 380px; }
+  .socials a {
+    aspect-ratio: 1; display: grid; place-items: center; border-radius: 18px;
+    background: rgba(255, 255, 255, .07); border: 1px solid rgba(255, 255, 255, .16);
+    backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+    transition: transform .25s cubic-bezier(.3, 1.6, .5, 1), background .2s;
+  }
+  .socials a:hover { transform: translateY(-3px) scale(1.06); background: rgba(255, 255, 255, .16); }
+  .socials svg { width: 29px; height: 29px; } /* линия иконки растёт вместе с размером: 1.7 → ~2 px */
+
+  section { margin-top: 64px; }
+  h2 {
+    font-size: 13px; font-weight: 500; letter-spacing: .1em; text-transform: uppercase;
+    color: var(--muted); margin-bottom: 18px;
+  }
+
+  .rows a {
+    display: flex; align-items: center; gap: 16px; padding: 14px 0;
+    border-top: 1px solid var(--line); font-size: 20px; font-weight: 500;
+    transition: padding .25s;
+  }
+  .rows a:last-child { border-bottom: 1px solid var(--line); }
+  .rows a:hover { padding-left: 8px; }
+  .rows img, .rows .ic { width: 44px; height: 44px; border-radius: 12px; object-fit: cover; flex: none; }
+  .rows .ic { display: grid; place-items: center; background: rgba(255, 255, 255, .08); }
+  .rows .ic svg { width: 24px; height: 24px; }
+  .rows .ic.brand { background: none; }
+  .rows img.logo-tile { background: #fff; padding: 6px; object-fit: contain; } /* логотип с прозрачным фоном — на белой плашке, как Instagram */
+  .rows .ic.brand svg { width: 40px; height: 40px; }
+  .rows .go { margin-left: auto; width: 22px; height: 22px; color: var(--muted); transition: color .2s, transform .2s; }
+  .rows a:hover .go { color: var(--cyan); transform: translate(3px, -3px); }
+
+  /* 5 фото: большое портретное (3:4) на две строки слева, справа 2x2 квадрата */
+  .grid {
+    display: grid; grid-template-columns: 1.5fr 1fr 1fr; grid-template-rows: 1fr 1fr;
+    gap: 4px; border-radius: 16px; overflow: hidden; aspect-ratio: 7 / 4;
+  }
+  .grid a { overflow: hidden; }
+  .grid a:first-child { grid-row: span 2; }
+  .grid img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform .5s, filter .5s; filter: saturate(.85); }
+  .grid a:hover img { transform: scale(1.05); filter: saturate(1.1); }
+  .ig-follow { display: inline-flex; gap: 8px; align-items: center; margin-top: 14px; color: var(--muted); font-size: 15px; }
+  .ig-follow:hover { color: var(--ink); }
+  .ig-follow [data-icon] { display: flex; } /* иначе svg садится на базовую линию текста и уезжает вверх */
+  .ig-follow svg { width: 18px; height: 18px; }
+
+  .collab { counter-reset: n; }
+  .collab li {
+    list-style: none; display: flex; gap: 16px; align-items: baseline;
+    padding: 14px 0; border-top: 1px solid var(--line);
+    font-size: clamp(22px, 5.6vw, 30px); font-weight: 500; letter-spacing: -.02em; line-height: 1.15;
+  }
+  .collab li::before {
+    counter-increment: n; content: "0" counter(n);
+    font-size: 13px; color: var(--muted); font-weight: 400; letter-spacing: 0; flex: none;
+  }
+
+  /* ---------- глобус: контуры стран, точка локации в центре ---------- */
+  .globe { width: 100%; max-width: 420px; aspect-ratio: 1; margin: 0 auto; }
+  .globe svg {
+    display: block; width: 100%; height: 100%; opacity: 0; transition: opacity 1.2s ease;
+    cursor: grab; touch-action: none; /* все жесты на глобусе — его: крутить и щипком зумить; страницу листают вне глобуса */
+  }
+  .globe.is-dragging svg { cursor: grabbing; }
+  .globe.is-ready svg { opacity: 1; }
+  .globe .core { fill: #fff; filter: drop-shadow(0 0 4px var(--cyan)); } /* белая, чтобы не сливаться с голубой заливкой страны */
+  .globe .ring {
+    fill: none; stroke: var(--cyan); stroke-width: 1.5;
+    transform-box: fill-box; transform-origin: center; animation: ping 2.4s ease-out infinite;
+  }
+  .globe .flight { stroke-dasharray: 3 5; animation: flow 1.6s linear infinite; } /* бегущий пунктир — перелёт */
+  /* Слои видны только в своём режиме. Мало погасить opacity: Safari на iPhone всё равно рисует прозрачные
+     слои на каждом кадре вращения. visibility прячет их совсем — после того как они догаснут */
+  .globe .flight-layer, .globe .places-layer { opacity: 0; visibility: hidden; transition: opacity .8s ease, visibility .8s; }
+  .is-flights .globe .flight-layer, .is-places .globe .places-layer { opacity: 1; visibility: visible; }
+  .globe [data-home], .globe [data-dot] circle { transition: fill .8s ease, stroke .8s ease, opacity .8s ease; }
+  .is-flights .globe [data-home] { fill: rgba(169,155,255,.3); stroke: rgba(201,191,255,.85); stroke-width: .8; } /* в перелётах своя страна — как остальные посещённые */
+  .is-places .globe [data-home] { fill: transparent; stroke: transparent; } /* в «странах» своя — в пастели, как остальные */
+  .is-places .globe [data-dot] circle { opacity: 0; animation: none; } /* «где я сейчас» тут не показываем; анимация кольца иначе перебивает opacity */
+  .globe-switch { display: flex; justify-content: center; gap: 10px; margin-top: 14px; }
+  .globe-toggle {
+    font: 500 15px "Onest", sans-serif; color: var(--muted); cursor: pointer;
+    background: transparent; border: 1px solid var(--line); border-radius: 999px; padding: 8px 18px;
+    transition: color .25s, background .25s, border-color .25s;
+  }
+  .globe-toggle:hover { color: var(--ink); }
+  .globe-toggle[aria-pressed="true"] { color: var(--ink); background: rgba(255,255,255,.1); border-color: rgba(201,191,255,.7); }
+  @keyframes flow { to { stroke-dashoffset: -16; } }
+  @keyframes ping { from { transform: scale(1); opacity: .9; } to { transform: scale(4); opacity: 0; } }
+
+  .foot {
+    margin-top: 64px; padding-top: 18px; border-top: 1px solid var(--line);
+    font-size: 13px; color: var(--muted); display: flex; justify-content: space-between;
+  }
+
+  /* ---------- десктоп: огромное имя на всю ширину, ниже пары колонок ---------- */
+  @media (min-width: 960px) {
+    .page { max-width: 1200px; padding: 32px 48px 40px; }
+    .hero {
+      padding: 12vh 0 2vh;
+      display: grid; grid-template-columns: 1fr 380px; column-gap: 48px; align-items: end;
+    }
+    .hero-row { grid-column: 1 / -1; }
+    h1 { font-size: clamp(96px, 10.5vw, 168px); }
+    .intro .role { margin-top: 0; }
+    .cols { display: grid; grid-template-columns: 1fr 1fr; gap: 64px; margin-top: 96px; align-items: start; }
+    .cols section { margin-top: 0; }
+    .cols-bottom { align-items: center; }
+    .foot { margin-top: 96px; }
+  }
+
+  /* Маленькие телефоны (iPhone SE: в Safari видно 549 px, и ещё ~100 px просвечивает под
+     стеклянной панелью с адресом) — шапка чуть выше видимой высоты, чтобы заголовок
+     «Ссылки» начинался ровно за нижним краем экрана и не торчал из-под панели */
+  @media (max-width: 959px) and (max-height: 600px) {
+    .hero { min-height: calc(100svh - 20px); }
+  }
+
+  @media (prefers-reduced-motion: reduce) { .bg i, .globe .ring, .globe .flight { animation: none; } }
+</style>
+</head>
+<body>
+<div class="bg"><i class="c1"></i><i class="c2"></i><i class="c3"></i></div>
+
+<main class="page">
+  <header class="top">
+    <button class="lang" data-lang-toggle>EN</button>
+  </header>
+
+  <div class="hero">
+    <div class="hero-row">
+      <img class="avatar" src="../assets/img/avatar.jpg" alt="">
+      <div class="where"><b data-t="location"></b><br><button class="tz" type="button" data-tz></button></div>
+    </div>
+    <h1><span data-t="first"></span><span data-t="last"></span></h1>
+    <div class="intro">
+      <p class="role" data-t="role"></p>
+      <p class="bio" data-t="bio"></p>
+      <nav class="socials">
+        <a data-link="telegram" data-icon="telegram" aria-label="Telegram"></a>
+        <a data-link="whatsapp" data-icon="whatsapp" aria-label="WhatsApp"></a>
+        <a data-link="instagram" data-icon="instagram" aria-label="Instagram"></a>
+        <a data-link="soundcloud" data-icon="soundcloud" aria-label="SoundCloud"></a>
+        <a data-link="linkedin" data-icon="linkedin" aria-label="LinkedIn"></a>
+      </nav>
+    </div>
+  </div>
+
+  <div class="cols">
+    <section class="rows">
+      <h2 data-t="links_title"></h2>
+      <a data-link="instagram"><span class="ic brand" data-icon="instagramBrand"></span><span>Instagram</span><span class="go" data-icon="arrow"></span></a>
+      <a data-link="music"><img src="../assets/img/music.jpg" alt=""><span data-t="music"></span><span class="go" data-icon="arrow"></span></a>
+      <a data-link="podcast"><img src="../assets/img/podcast.jpg" alt=""><span data-t="podcast"></span><span class="go" data-icon="arrow"></span></a>
+      <a data-link="spotify"><span class="ic brand" data-icon="spotifyBrand"></span><span data-t="playlists"></span><span class="go" data-icon="arrow"></span></a>
+      <a data-link="guides"><img class="logo-tile" src="../assets/img/notion.png" alt=""><span data-t="guides"></span><span class="go" data-icon="arrow"></span></a>
+    </section>
+
+    <section>
+      <h2>Instagram</h2>
+      <div class="grid">
+        <a data-link="instagram"><img src="../assets/img/ig-1.webp" alt=""></a>
+        <a data-link="instagram"><img src="../assets/img/ig-2.webp" alt=""></a>
+        <a data-link="instagram"><img src="../assets/img/ig-3.webp" alt=""></a>
+        <a data-link="instagram"><img src="../assets/img/ig-4.webp" alt=""></a>
+        <a data-link="instagram"><img src="../assets/img/ig-5.webp" alt=""></a>
+      </div>
+      <a class="ig-follow" data-link="instagram"><span data-icon="instagram"></span>@fill_the_vxid</a>
+    </section>
+  </div>
+
+  <div class="cols cols-bottom">
+    <section>
+      <h2 data-t="collab_title"></h2>
+      <ul class="collab">
+        <li data-t="collab_1"></li>
+        <li data-t="collab_2"></li>
+        <li data-t="collab_3"></li>
+      </ul>
+    </section>
+
+    <section data-globe-box>
+      <div class="globe" data-globe-wrap data-trigger="fling"></div> <!-- SVG рисует shared/globe.js; резкий «швырок» тоже включает перелёты -->
+      <p class="globe-switch">
+        <button class="globe-toggle" data-globe-toggle="flights" aria-pressed="false" data-t="my_flights"></button>
+        <button class="globe-toggle" data-globe-toggle="places" aria-pressed="false" data-t="places"></button>
+      </p>
+    </section>
+  </div>
+
+  <footer class="foot"><span>Data · Sound · Fashion</span></footer>
+</main>
+
+<script src="shared/content.js"></script>
+<script src="shared/icons.js"></script>
+<script src="shared/i18n.js"></script>
+<script src="shared/location.js"></script>
+<script src="../assets/vendor/d3-array.min.js"></script>
+<script src="../assets/vendor/d3-geo.min.js"></script>
+<script src="../assets/vendor/topojson-client.min.js"></script>
+<script src="../assets/vendor/countries-110m.js"></script>
+<script src="../assets/flights.js"></script>
+<script src="places.js"></script>
+<script src="shared/globe.js"></script>
+</body>
+</html>
