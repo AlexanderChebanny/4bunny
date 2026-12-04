@@ -10,7 +10,7 @@ window.LOCATION = { lat: 18.79, lon: 98.985, tz: "Asia/Bangkok" };
 window.LINKS = {
   instagram: "https://instagram.com/fill_the_vxid",
   telegram: "https://t.me/alex4bunny",
-  whatsapp: "https://wa.me/qr/UCGMXPDEQYG5J1",
+  whatsapp: "https://wa.me/qr/UCGMXPDEQYG5J1", // QR-ссылка: номер на странице не виден, сбрасывается в WhatsApp → QR-код
   soundcloud: "https://soundcloud.com/fill_the_vxid",
   spotify: "https://open.spotify.com/user/alex4ex",
   linkedin: "https://www.linkedin.com/in/alexander-chebannyy/",
